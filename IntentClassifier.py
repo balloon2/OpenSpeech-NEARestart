@@ -68,7 +68,36 @@ class IntentClassifier():
         self.model=LinearSVC(c=1,state=42)
         self.TrainedOrFitted=False
     def train(self,X,Y):
-        Xvec=self.vectoriser.fit_transform(X)
-        self.model.fit(Xvec,Y)
+        Xvec=self.vectoriser.fit_transform(list[X])
+        self.model.fit(Xvec,list[Y])
+        self.TrainedOrFitted=True
+        return self
+    def predict(self,cleantxt):
+        if self.TrainedOrFitted==False:
+            print("model; is not fitted")
+            exit(1)
+        Xvec=self.vectoriser.transform(cleantxt)
+        predction=self.model.predict(Xvec)[0]
+        if predction==1:
+            return "MATHS"
+        else:
+            return "NOTE"
+    def save(self,filepath):
+        if self.TrainedOrFitted==False:
+            print("train model first")
+            exit(1)
+        dire=os.path.dirname(filepath)
+        if dire==True:
+            os.makedirs(os.makedirs(dire,exist_ok=True))
+        with open(filepath,"wb") as f:
+            pickle.dump({"vectoriser": self.vectoriser, "model": self.model},f,pickle)
+    def  load(self,filepath):
+        if os.path.exists(filepath)==False:
+            print("model not found aborting")
+            exit(1)
+        with open(filepath,"rb") as f:
+            modelstate=pickle.load(f)
+        self.vectoriser=modelstate["vectroiser"]
+        self.model=modelstate["model"]
         self.TrainedOrFitted=True
         return self
